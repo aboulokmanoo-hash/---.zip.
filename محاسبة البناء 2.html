@@ -1,0 +1,1593 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>محاسبة البناء | Comptabilité Bâtiment | Building Accounting</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #475569; --card: rgba(255,255,255,0.13); --primary: #3B82F6;
+    --accent: #FBBF24; --success: #22C55E; --danger: #EF4444;
+    --text: #FFFFFF; --text-dim: #E2E8F0; --border: rgba(255,255,255,0.24);
+    --field: rgba(15,23,42,0.30);
+    --radius: 20px; --shadow: 0 10px 30px rgba(15,23,42,0.28);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', 'Segoe UI', sans-serif; font-variant-numeric: lining-nums; font-feature-settings: "lnum"; }
+  input, select, td, th, .value { font-variant-numeric: lining-nums; font-feature-settings: "lnum"; }
+  input[type="number"], input[type="tel"], .date-input { direction: ltr; text-align: center; }
+  body { background: var(--bg); color: var(--text); padding: 16px; font-weight: 700; font-size: 16px; min-height: 100vh; }
+  header { display: flex; justify-content: space-between; align-items: center; background: var(--primary); padding: 18px; border-radius: 16px; margin-bottom: 16px; box-shadow: 0 6px 0 rgba(0,0,0,0.4); border: 2px solid #1E40AF; gap: 10px; }
+  header h1 { font-size: 19px; font-weight: 900; }
+  #langBtn { background: var(--accent); border: 2px solid #000; padding: 10px 14px; border-radius: 10px; font-weight: 900; cursor: pointer; color: #0F172A; font-size: 13px; white-space: nowrap; }
+  .page { display: none; } .page.active { display: block; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .stat-card { background: var(--card); padding: 18px; border-radius: 16px; border: 2px solid var(--border); box-shadow: 0 4px 0 rgba(0,0,0,0.4); }
+  .stat-card.income { border-color: var(--success); } .stat-card.expense { border-color: var(--danger); }
+  .stat-card .label { font-size: 14px; color: var(--text-dim); margin-bottom: 8px; }
+  .stat-card .value { font-size: 24px; font-weight: 900; }
+  .stat-card.income .value { color: var(--success); } .stat-card.expense .value { color: var(--danger); }
+  .profit-card { background: var(--card); padding: 22px; border-radius: 16px; text-align: center; margin-bottom: 20px; border: 3px solid var(--accent); box-shadow: 0 6px 0 rgba(251,191,36,0.3); }
+  .profit-card .label { font-size: 15px; color: var(--text-dim); }
+  .profit-card .value { font-size: 30px; font-weight: 900; color: var(--accent); margin-top: 8px; }
+  .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .menu-btn { background: var(--card); border: 3px solid var(--primary); padding: 22px 12px; border-radius: 16px; cursor: pointer; font-size: 16px; font-weight: 900; color: var(--text); box-shadow: 0 6px 0 rgba(37,99,235,0.4); transition: 0.2s; text-align: center; }
+  .menu-btn:hover { background: var(--primary); transform: translateY(-3px); }
+  .menu-btn .icon { font-size: 22px; display: block; margin-bottom: 10px; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; margin-bottom: 6px; color: var(--text-dim); font-size: 14px; }
+  .field input, .field select { width: 100%; padding: 14px; border-radius: 10px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-size: 16px; font-weight: 700; font-family: 'Tajawal', sans-serif; }
+  .field input::placeholder { color: #64748B; opacity: 1; }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--accent); }
+  .dims { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .item-row { display: flex; align-items: center; gap: 10px; background: var(--card); padding: 14px; border-radius: 12px; margin-bottom: 10px; border: 2px solid var(--border); }
+  .item-row input[type="checkbox"] { width: 24px; height: 24px; cursor: pointer; accent-color: var(--success); }
+  .item-name { flex: 1; font-weight: 900; }
+  .item-price { width: 110px; padding: 10px; border-radius: 8px; border: 2px solid var(--border); background: var(--bg); color: var(--text); font-weight: 700; text-align: center; font-family: 'Tajawal', sans-serif; }
+  .item-price::placeholder { color: #64748B; opacity: 1; }
+  .btn { width: 100%; padding: 18px; border-radius: 12px; border: none; font-size: 18px; font-weight: 900; cursor: pointer; font-family: 'Tajawal', sans-serif; }
+  .btn-calc { background: var(--accent); color: #0F172A; box-shadow: 0 6px 0 rgba(251,191,36,0.4); margin-top: 10px; }
+  .btn-print { background: #0EA5E9; color: #FFFFFF; box-shadow: 0 5px 0 rgba(14,165,233,0.4); margin-top: 12px; padding: 14px; font-size: 16px; }
+  .btn-back { background: var(--card); color: var(--text); border: 2px solid var(--border); margin-bottom: 12px; padding: 12px; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+  html[dir="ltr"] .back-arrow-svg { transform: scaleX(-1); }
+  .btn-income { background: var(--success); color: white; box-shadow: 0 6px 0 rgba(34,197,94,0.4); }
+  .btn-expense { background: var(--danger); color: white; box-shadow: 0 6px 0 rgba(239,68,68,0.4); }
+  .btn-save { background: var(--accent); color: #0F172A; box-shadow: 0 6px 0 rgba(251,191,36,0.4); margin-top: 10px; }
+  .btn-primary { background: var(--primary); color: white; box-shadow: 0 6px 0 rgba(37,99,235,0.4); margin-bottom: 12px; }
+  .btn-secondary { background: var(--card); color: var(--accent); border: 2px solid var(--accent); margin-bottom: 12px; padding: 12px; font-size: 14px; }
+  .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .result-table { width: 100%; border-collapse: collapse; margin-top: 16px; background: var(--card); border-radius: 12px; overflow: hidden; }
+  .result-table th { background: var(--primary); padding: 12px 8px; font-size: 13px; }
+  .result-table td { padding: 12px 8px; border-bottom: 1px solid var(--border); text-align: center; font-size: 13px; }
+  .result-table tr:last-child td { border-bottom: none; }
+  .total-row { background: var(--accent); color: #0F172A; font-size: 18px !important; font-weight: 900; }
+  .total-row td { padding: 16px 8px !important; }
+  .hidden { display: none; }
+  .help-step { background: var(--card); padding: 16px; border-radius: 12px; margin-bottom: 12px; border-right: 4px solid var(--accent); }
+  .help-step h3 { color: var(--accent); margin-bottom: 8px; font-size: 17px; }
+  .help-step p, .help-step ul { color: var(--text-dim); line-height: 1.8; font-size: 15px; }
+  .help-step ul { padding-right: 20px; line-height: 1.9; }
+  .form-box { background: var(--card); padding: 18px; border-radius: 16px; border: 2px solid var(--border); margin-bottom: 16px; }
+  .form-box h3 { margin-bottom: 14px; font-size: 18px; }
+  .del-btn { background: var(--danger); color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: 900; font-size: 14px; }
+  .edit-btn { background: var(--primary); color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-weight: 900; font-size: 16px; margin-right: 4px; }
+  .empty-msg { text-align: center; color: var(--text-dim); padding: 20px 10px; font-size: 14px; }
+  .worker-card { background: var(--card); padding: 16px; border-radius: 16px; border: 2px solid var(--border); margin-bottom: 12px; cursor: pointer; transition: 0.2s; box-shadow: 0 4px 0 rgba(0,0,0,0.3); display: flex; gap: 12px; align-items: center; }
+  .worker-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .worker-card .name { font-size: 18px; font-weight: 900; color: var(--accent); margin-bottom: 6px; }
+  .worker-card .info { font-size: 13px; color: var(--text-dim); margin-bottom: 3px; }
+  .worker-card .balance { font-size: 15px; font-weight: 900; margin-top: 6px; }
+  .role-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 900; margin-right: 6px; }
+  .role-artisan { background: var(--primary); color: white; }
+  .role-associate { background: var(--accent); color: #0F172A; }
+  .role-assistant { background: var(--border); color: var(--text); }
+  .detail-box { background: var(--card); padding: 16px; border-radius: 12px; border: 2px solid var(--border); margin-bottom: 16px; display: flex; gap: 16px; align-items: center; }
+  .detail-box h4 { color: var(--accent); margin-bottom: 8px; }
+  .items-toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .items-toolbar .btn { font-size: 14px; padding: 14px; margin-bottom: 0; }
+  .print-header { display: none; }
+
+  /* ===== طبقة التصميم العصري ===== */
+  html { background: #3B4A60; }
+  body {
+    background:
+      radial-gradient(900px 500px at 100% -10%, rgba(96,165,250,0.35), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(167,139,250,0.28), transparent 60%),
+      linear-gradient(160deg, #56667E 0%, #475569 45%, #3E4D63 100%);
+    background-attachment: fixed;
+  }
+  header {
+    position: sticky; top: 8px; z-index: 20;
+    background: linear-gradient(135deg, rgba(59,130,246,0.92), rgba(99,102,241,0.92));
+    border: 1px solid rgba(255,255,255,0.30); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  }
+  #langBtn { border: 1px solid rgba(255,255,255,0.5); border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); transition: transform .15s ease; }
+  #langBtn:active { transform: scale(0.95); }
+
+  .stat-card, .profit-card, .form-box, .item-row, .worker-card, .detail-box, .help-step, .result-table, .btn-back, .btn-secondary {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  }
+  .item-row, .detail-box, .help-step { border-radius: 16px; }
+  .stat-card.income { border-color: rgba(74,222,128,0.75); }
+  .stat-card.expense { border-color: rgba(248,113,113,0.75); }
+  .stat-card.income .value { color: #86EFAC; }
+  .stat-card.expense .value { color: #FCA5A5; }
+  .profit-card {
+    border: 1px solid rgba(251,191,36,0.75);
+    background: linear-gradient(135deg, rgba(251,191,36,0.20), rgba(255,255,255,0.10));
+    box-shadow: 0 10px 30px rgba(251,191,36,0.18);
+  }
+  .menu-btn {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .menu-btn:hover { background: linear-gradient(135deg, #3B82F6, #6366F1); transform: translateY(-3px); box-shadow: 0 14px 30px rgba(59,130,246,0.45); }
+  .menu-btn:active { transform: scale(0.97); }
+  .menu-btn .icon { font-size: 26px; }
+
+  .btn { border-radius: 14px; transition: transform .15s ease, box-shadow .2s ease, filter .2s ease; }
+  .btn:hover { filter: brightness(1.06); }
+  .btn:active { transform: scale(0.98); }
+  .btn-calc, .btn-save { background: linear-gradient(135deg, #FDE047, #F59E0B); box-shadow: 0 8px 22px rgba(245,158,11,0.40); }
+  .btn-primary { background: linear-gradient(135deg, #3B82F6, #6366F1); box-shadow: 0 8px 22px rgba(59,130,246,0.40); }
+  .btn-income { background: linear-gradient(135deg, #22C55E, #15803D); box-shadow: 0 8px 22px rgba(34,197,94,0.35); }
+  .btn-expense { background: linear-gradient(135deg, #F87171, #DC2626); box-shadow: 0 8px 22px rgba(239,68,68,0.35); }
+  .btn-print { background: linear-gradient(135deg, #38BDF8, #0284C7); box-shadow: 0 8px 22px rgba(14,165,233,0.35); }
+
+  .field input, .field select, .item-price {
+    background: var(--field); border: 1px solid var(--border); border-radius: 12px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .field input::placeholder, .item-price::placeholder { color: #B6C2D3; opacity: 1; }
+  .field input:focus, .field select:focus, .item-price:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(251,191,36,0.30); }
+  .field select option { color: #0F172A; }
+
+  .result-table { border-collapse: separate; border-spacing: 0; overflow: hidden; }
+  .result-table th { background: linear-gradient(135deg, #3B82F6, #6366F1); }
+  .result-table td { border-bottom: 1px solid rgba(255,255,255,0.14); }
+  .total-row { background: linear-gradient(135deg, #FDE047, #F59E0B); }
+  .del-btn, .edit-btn { border-radius: 8px; }
+  .worker-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+
+  .page.active { animation: pageIn .35s ease both; }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .page.active { animation: none; } .menu-btn, .btn, .worker-card { transition: none; } }
+
+  @media print {
+    html { background: #FFFFFF !important; }
+    * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; animation: none !important; }
+    .result-table th { background: #E2E8F0 !important; }
+    .total-row { background: #CBD5E1 !important; }
+  }
+
+  @media print {
+    body { background: #FFFFFF !important; color: #000000 !important; padding: 10px; }
+    header, .btn, .btn-group, .items-toolbar, .menu, .del-btn, .edit-btn, #langBtn, .form-box, #itemsList, #toggleAllItemsBtn, .dims {
+      display: none !important;
+    }
+    .print-header {
+      display: block !important;
+      text-align: center;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .print-header h2 { font-size: 20px; color: #000000; margin-bottom: 4px; }
+    .print-header p { font-size: 13px; color: #333333; }
+    .stat-card, .profit-card, .detail-box, .result-table {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      border: 1px solid #000000 !important;
+      box-shadow: none !important;
+    }
+    .stat-card .label, .profit-card .label, .detail-box p { color: #333333 !important; }
+    .stat-card .value, .profit-card .value, .detail-box h4 { color: #000000 !important; }
+    .result-table th { background: #E2E8F0 !important; color: #000000 !important; border: 1px solid #000000 !important; }
+    .result-table td { color: #000000 !important; border: 1px solid #000000 !important; }
+    .hide-print-col th:last-child, .hide-print-col td:last-child {
+      display: none !important;
+    }
+    .total-row { background: #CBD5E1 !important; color: #000000 !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="print-header" id="printHeader">
+  <h2 id="printDocTitle">محاسبة البناء</h2>
+  <p id="printDocMeta"></p>
+</div>
+
+<header>
+  <h1 id="appTitle">محاسبة البناء</h1>
+  <button id="langBtn">Français</button>
+</header>
+
+<div id="homePage" class="page active">
+  <div class="stats">
+    <div class="stat-card income"><div class="label" id="lblIncome">المقبوض</div><div class="value" id="homeIncome">0 دج</div></div>
+    <div class="stat-card expense"><div class="label" id="lblExpense">المصروف</div><div class="value" id="homeExpense">0 دج</div></div>
+  </div>
+  <div class="profit-card"><div class="label" id="lblProfit">الرصيد</div><div class="value" id="homeProfit">0 دج</div></div>
+  <div class="menu">
+    <button class="menu-btn" onclick="showPage('calcPage')"><span class="icon">1</span><span id="m1">حاسبة التشطيب</span></button>
+    <button class="menu-btn" onclick="showPage('sitePage')"><span class="icon">2</span><span id="m2">صَفْحَةُ الْبَنّاءِ</span></button>
+    <button class="menu-btn" onclick="showPage('workersPage')"><span class="icon">3</span><span id="m3">العمال</span></button>
+    <button class="menu-btn" onclick="showPage('helpPage')"><span class="icon">4</span><span id="m5">طريقة الاستخدام</span></button>
+  </div>
+  <div class="menu" style="margin-top:12px;">
+    <button class="menu-btn" onclick="exportData()" style="border-color:var(--success);"><span class="icon">EX</span><span id="mExport">تصدير</span></button>
+    <button class="menu-btn" onclick="triggerImport()" style="border-color:var(--primary);"><span class="icon">IM</span><span id="mImport">استيراد</span></button>
+  </div>
+  <div class="menu" style="margin-top:12px;">
+    <button class="menu-btn" onclick="changePin()" style="border-color:var(--accent);"><span class="icon">PIN</span><span id="mChangePin">رمز الحذف</span></button>
+    <button class="menu-btn" onclick="clearAllData()" style="border-color:var(--danger);"><span class="icon">DEL</span><span id="mClear">مسح الكل</span></button>
+  </div>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="handleImport(event)">
+</div>
+
+<div id="calcPage" class="page">
+  <button class="btn btn-back" onclick="showPage('homePage')" id="backBtn" aria-label="رجوع">
+    <svg class="back-arrow-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 17l-5-5 5-5"></path>
+      <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
+    </svg>
+  </button>
+  <h2 id="calcTitle" style="margin-bottom:16px;">حاسبة التشطيب</h2>
+  <div class="items-toolbar">
+    <button class="btn btn-primary" onclick="quickOpenNewItem()" id="btnQuickAddItem">إضافة بند جديد</button>
+    <button class="btn btn-primary" onclick="showPage('itemsPage')" id="btnManageItems">إدارة البنود</button>
+  </div>
+  <div id="quickItemForm" class="form-box hidden">
+    <h3 id="quickItemTitle">إضافة بند جديد</h3>
+    <div class="field"><label id="lblQuickItemName">اسم البند</label><input type="text" id="qiName"></div>
+    <div class="field"><label id="lblQuickItemUnit">الوحدة</label>
+      <select id="qiUnit">
+        <option value="m2" id="quM2">متر مربع (م2)</option>
+        <option value="ml" id="quMl">متر طولي (م.ط)</option>
+        <option value="unit" id="quUnit">عدد / قطعة</option>
+        <option value="total" id="quTotal">إجمالي</option>
+      </select>
+    </div>
+    <div class="field"><label id="lblQuickItemPrice">السعر الافتراضي (دج)</label><input type="number" id="qiPrice" placeholder="0" inputmode="decimal"></div>
+    <button class="btn btn-save" onclick="saveQuickItem()" id="btnSaveQuickItem">حفظ</button>
+  </div>
+  <div class="dims">
+    <div class="field"><label id="lblL">الطول (م)</label><input type="number" id="length" placeholder="0" step="0.1" inputmode="decimal"></div>
+    <div class="field"><label id="lblW">العرض (م)</label><input type="number" id="width" placeholder="0" step="0.1" inputmode="decimal"></div>
+    <div class="field"><label id="lblH">الارتفاع (م)</label><input type="number" id="height" placeholder="0" step="0.1" inputmode="decimal"></div>
+  </div>
+  <button class="btn btn-secondary" onclick="toggleShowAllItems()" id="toggleAllItemsBtn">إظهار كل البنود</button>
+  <div id="itemsList"></div>
+  <button class="btn btn-calc" onclick="calculate()" id="calcBtn">احسب</button>
+  <div id="resultBox" class="hidden">
+    <h3 style="margin:20px 0 10px;" id="resultsTitle">النتائج</h3>
+    <table class="result-table" id="resultTable"></table>
+    <button class="btn btn-print" onclick="printSection('calc')" id="btnPrintCalc">طباعة / حفظ PDF</button>
+  </div>
+</div>
+
+<div id="itemsPage" class="page">
+  <button class="btn btn-back" onclick="showPage('calcPage')" id="backBtnI" aria-label="رجوع">
+    <svg class="back-arrow-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 17l-5-5 5-5"></path>
+      <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
+    </svg>
+  </button>
+  <h2 id="itemsTitle" style="margin-bottom:16px;">إدارة البنود</h2>
+  <button class="btn btn-primary" onclick="openItemForm()" id="btnAddItem">إضافة بند جديد</button>
+  <div id="itemForm" class="form-box hidden">
+    <h3 id="itemFormTitle">إضافة بند</h3>
+    <div class="field"><label id="lblItemName">اسم البند</label><input type="text" id="iName"></div>
+    <div class="field"><label id="lblItemUnit">الوحدة</label>
+      <select id="iUnit">
+        <option value="m2" id="uM2">متر مربع (م2)</option>
+        <option value="ml" id="uMl">متر طولي (م.ط)</option>
+        <option value="unit" id="uUnit">عدد / قطعة</option>
+        <option value="total" id="uTotal">إجمالي</option>
+      </select>
+    </div>
+    <div class="field"><label id="lblItemPrice">السعر الافتراضي (دج)</label><input type="number" id="iPrice" placeholder="0" inputmode="decimal"></div>
+    <button class="btn btn-save" onclick="saveItem()" id="btnSaveItem">حفظ</button>
+  </div>
+  <div id="itemsManageList"></div>
+</div>
+
+<div id="sitePage" class="page">
+  <button class="btn btn-back" onclick="showPage('homePage')" id="backBtn3" aria-label="رجوع">
+    <svg class="back-arrow-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 17l-5-5 5-5"></path>
+      <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
+    </svg>
+  </button>
+  <h2 id="siteTitle" style="margin-bottom:16px;">صَفْحَةُ الْبَنّاءِ</h2>
+  <div class="btn-group">
+    <button class="btn btn-income" onclick="openForm('income')" id="btnInc">تسجيل قبض</button>
+    <button class="btn btn-expense" onclick="openForm('expense')" id="btnExp">تسجيل مصروف</button>
+  </div>
+  <div id="formBox" class="form-box hidden">
+    <h3 id="formTitle">تسجيل قبض</h3>
+    <div class="field"><label id="lblDate">التاريخ</label><input type="text" class="date-input" id="fDate" placeholder="2026-12-09" inputmode="numeric"></div>
+    <div class="field"><label id="lblDesc">البيان</label><input type="text" id="fDesc"></div>
+    <div class="field" id="catField"><label id="lblCat">التصنيف</label>
+      <select id="fCat">
+        <option value="material" id="optMat">مواد</option>
+        <option value="labor" id="optLab">عمالة</option>
+        <option value="equip" id="optEq">معدات</option>
+        <option value="transport" id="optTr">نقل</option>
+        <option value="other" id="optOt">أخرى</option>
+      </select>
+    </div>
+    <div class="field hidden" id="workerField"><label id="lblWorker">العامل</label><select id="fWorker"></select></div>
+    <div class="field"><label id="lblAmount">المبلغ (دج)</label><input type="number" id="fAmount" placeholder="0" inputmode="decimal"></div>
+    <div class="field"><label id="lblNote">ملاحظة</label><input type="text" id="fNote"></div>
+    <button class="btn btn-save" onclick="saveTransaction()" id="btnSave">حفظ</button>
+  </div>
+  <div class="stats" style="margin-top:16px;">
+    <div class="stat-card income"><div class="label" id="lblSInc">إجمالي المقبوض</div><div class="value" id="siteIncome">0 دج</div></div>
+    <div class="stat-card expense"><div class="label" id="lblSExp">إجمالي المصروف</div><div class="value" id="siteExpense">0 دج</div></div>
+  </div>
+  <div class="profit-card"><div class="label" id="lblSBal">الرصيد</div><div class="value" id="siteBalance">0 دج</div></div>
+  <button class="btn btn-print" onclick="printSection('site')" id="btnPrintSite">طباعة كشف البناء / PDF</button>
+  <h3 id="transTitle" style="margin:20px 0 10px;">الحركات</h3>
+  <table class="result-table hide-print-col" id="transTable"></table>
+</div>
+
+<div id="workersPage" class="page">
+  <button class="btn btn-back" onclick="showPage('homePage')" id="backBtnW" aria-label="رجوع">
+    <svg class="back-arrow-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 17l-5-5 5-5"></path>
+      <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
+    </svg>
+  </button>
+  <h2 id="workersTitle" style="margin-bottom:16px;">العمال</h2>
+  <button class="btn btn-primary" onclick="openWorkerForm()" id="btnAddWorker">إضافة شخص</button>
+  <div id="workerForm" class="form-box hidden">
+    <h3 id="workerFormTitle">إضافة شخص</h3>
+    <div class="field"><label id="lblName">الاسم</label><input type="text" id="wName"></div>
+    <div class="field"><label id="lblPhone">الهاتف</label><input type="tel" id="wPhone" placeholder="05XXXXXXXX"></div>
+    <div class="field"><label id="lblAddress">السكن</label><input type="text" id="wAddress"></div>
+    <div class="field"><label id="lblRole">الدور</label>
+      <select id="wRole">
+        <option value="artisan" id="optArtisan">حرفي مسؤول</option>
+        <option value="associate" id="optAssociate">حرفي شريك</option>
+        <option value="assistant" id="optAssistant">مساعد</option>
+      </select>
+    </div>
+    <div class="field"><label id="lblCalc">طريقة الحساب</label>
+      <select id="wCalc">
+        <option value="day" id="optDay">باليومية</option>
+        <option value="m2" id="optM2">بالمتر المربع</option>
+        <option value="ml" id="optMl">بالمتر الطولي</option>
+        <option value="unit" id="optUnit">بالقطعة</option>
+        <option value="total" id="optTotal">بالمتفق عليه</option>
+      </select>
+    </div>
+    <div class="field"><label id="lblRate">السعر (دج)</label><input type="number" id="wRate" placeholder="0" inputmode="decimal"></div>
+    <div class="field"><label id="lblPhoto">الصورة (اختياري)</label>
+      <input type="file" id="wPhoto" accept="image/*" capture="environment">
+      <div id="photoPreview" style="margin-top:8px;"></div>
+    </div>
+    <div class="field"><label id="lblWNote">ملاحظات</label><input type="text" id="wNote"></div>
+    <button class="btn btn-save" onclick="saveWorker()" id="btnSaveWorker">حفظ</button>
+  </div>
+  <div id="workersList"></div>
+  <div id="workerDetail" class="hidden">
+    <button class="btn btn-back" onclick="closeWorkerDetail()" id="backToWorkers" aria-label="رجوع">
+      <svg class="back-arrow-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 17l-5-5 5-5"></path>
+        <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
+      </svg>
+    </button>
+    <div class="detail-box">
+      <div id="wdAvatar"></div>
+      <div style="flex:1;">
+        <h4 id="wdName">اسم</h4>
+        <p id="wdRole" style="color:var(--text-dim); font-size:14px;"></p>
+        <p id="wdPhone" style="color:var(--text-dim); font-size:14px;"></p>
+        <p id="wdAddress" style="color:var(--text-dim); font-size:14px;"></p>
+        <p id="wdNote" style="color:var(--accent); font-size:14px; margin-top:4px;"></p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat-card"><div class="label" id="lblWDue">المستحق</div><div class="value" id="wdDue">0</div></div>
+      <div class="stat-card"><div class="label" id="lblWRec">المقبوض</div><div class="value" id="wdRec">0</div></div>
+    </div>
+    <div class="profit-card"><div class="label" id="lblWBal">الباقي له</div><div class="value" id="wdBal">0</div></div>
+    <button class="btn btn-print" onclick="printSection('worker')" id="btnPrintWorker">طباعة كشف العامل / PDF</button>
+    <button class="btn btn-primary" onclick="editWorker(currentWorkerId)" id="btnEditWorker" style="margin-top:10px;">تعديل بيانات العامل</button>
+    <button class="btn btn-expense" onclick="deleteWorker(currentWorkerId)" id="btnDelWorker" style="margin-top:10px;">حذف العامل</button>
+    <h4 id="workDaysTitle" style="margin:16px 0 10px;">أيام العمل</h4>
+    <button class="btn btn-primary" onclick="openWorkDayForm()" id="btnAddDay" style="font-size:14px; padding:12px;">إضافة يوم</button>
+    <div id="workDayForm" class="form-box hidden">
+      <div class="field"><label id="lblDayDate">التاريخ</label><input type="text" class="date-input" id="dDate" placeholder="2026-12-09" inputmode="numeric"></div>
+      <div class="field"><label id="lblDayQty">الكمية</label><input type="number" id="dQty" placeholder="0" step="0.1" inputmode="decimal"></div>
+      <div class="field"><label id="lblDayRate">السعر</label><input type="number" id="dRate" placeholder="0" inputmode="decimal"></div>
+      <div class="field"><label id="lblDayNote">ملاحظة</label><input type="text" id="dNote"></div>
+      <button class="btn btn-save" onclick="saveWorkDay()" id="btnSaveDay">حفظ</button>
+    </div>
+    <table class="result-table hide-print-col" id="workDaysTable"></table>
+    <h4 id="paymentsTitle" style="margin:16px 0 10px;">المقبوضات</h4>
+    <button class="btn btn-income" onclick="openPaymentForm()" id="btnAddPay" style="font-size:14px; padding:12px;">إضافة دفعة</button>
+    <div id="paymentForm" class="form-box hidden">
+      <div class="field"><label id="lblPayDate">التاريخ</label><input type="text" class="date-input" id="pDate" placeholder="2026-12-09" inputmode="numeric"></div>
+      <div class="field"><label id="lblPayAmount">المبلغ</label><input type="number" id="pAmount" placeholder="0" inputmode="decimal"></div>
+      <div class="field"><label id="lblPayNote">ملاحظة</label><input type="text" id="pNote"></div>
+      <button class="btn btn-save" onclick="savePayment()" id="btnSavePay">حفظ</button>
+    </div>
+    <table class="result-table hide-print-col" id="paymentsTable"></table>
+  </div>
+</div>
+
+<div id="helpPage" class="page">
+  <button class="btn btn-back" onclick="showPage('homePage')" id="backBtn2" aria-label="رجوع">
+    <svg class="back-arrow-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 17l-5-5 5-5"></path>
+      <path d="M20 18v-2a4 4 0 0 0-4-4H4"></path>
+    </svg>
+  </button>
+  <h2 id="helpTitle" style="margin-bottom:16px;">طريقة الاستخدام</h2>
+  <div class="help-step"><h3 id="h1Title">1) الرئيسية</h3><p id="h1Text">ملخص مالي: المقبوض، المصروف، الرصيد. أزرار التصدير والاستيراد والمسح.</p></div>
+  <div class="help-step"><h3 id="h2Title">2) حاسبة التشطيب</h3><ul>
+    <li id="h2a">أدخل أبعاد الغرفة.</li><li id="h2b">اختر البنود.</li><li id="h2c">عدّل الأسعار.</li><li id="h2d">اضغط احسب ثم يمكنك الطباعة أو الحفظ PDF.</li>
+  </ul></div>
+  <div class="help-step"><h3 id="h3Title">3) صَفْحَةُ الْبَنّاءِ</h3><ul>
+    <li id="h3a">سجّل قبض أو مصروف.</li><li id="h3b">املأ البيانات.</li><li id="h3c">اختر التصنيف.</li><li id="h3d">اضغط حفظ أو اطبع كشف البناء.</li>
+  </ul></div>
+  <div class="help-step"><h3 id="h4Title">4) العمال</h3><ul>
+    <li id="h4a">أضف شخصاً بالاسم والهاتف والسكن والصورة.</li><li id="h4b">اضغط عليه لتفاصيله.</li><li id="h4c">أضف أيام عمل.</li><li id="h4d">أضف دفعات.</li><li id="h4e">الباقي تلقائي مع إمكانية طباعة كشف العامل.</li>
+  </ul></div>
+  <div class="help-step"><h3 id="h5Title">5) إدارة البنود</h3><ul>
+    <li id="h5a">من الحاسبة اضغط إدارة البنود.</li><li id="h5b">أضف بنداً جديداً.</li><li id="h5c">عدّل أو احذف.</li><li id="h5d">تُحفظ تلقائياً.</li>
+  </ul></div>
+  <div class="help-step"><h3 id="h6Title">6) الحماية</h3><ul>
+    <li id="h6a">كل حذف يتطلب رمز PIN (افتراضي 0000).</li>
+    <li id="h6b">غيّر الرمز من زر رمز الحذف.</li>
+    <li id="h6c">صدّر نسخة احتياطية قبل أي مسح.</li>
+  </ul></div>
+</div>
+
+<script>
+function toWesternDigits(str) {
+  return String(str).replace(/[\u0660-\u0669]/g, function(d) {
+    return String(d.charCodeAt(0) - 1632);
+  }).replace(/[\u06F0-\u06F9]/g, function(d) {
+    return String(d.charCodeAt(0) - 1776);
+  });
+}
+
+function todayWestern() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+(function() {
+  const _set = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(k, v) {
+    try { _set.call(this, k, v); }
+    catch (e) { alert('Storage full / التخزين ممتلئ: export a backup / صدّر نسخة احتياطية'); }
+  };
+})();
+
+function fmt(n) {
+  const num = Number(n) || 0;
+  return toWesternDigits(num.toLocaleString('en-US'));
+}
+
+document.addEventListener('focusin', function(e) {
+  const el = e.target;
+  if (el instanceof HTMLInputElement && el.type === 'number') {
+    el.placeholder = '';
+    if (el.value !== '' && parseFloat(el.value) === 0) {
+      el.value = '';
+    } else if (el.value !== '') {
+      setTimeout(function() { try { el.select(); } catch (_) {} }, 0);
+    }
+  }
+});
+
+document.addEventListener('focusout', function(e) {
+  const el = e.target;
+  if (el instanceof HTMLInputElement && el.type === 'number') {
+    if (el.value === '' || parseFloat(el.value) === 0) {
+      el.value = '';
+      el.placeholder = '0';
+    }
+  }
+});
+
+document.addEventListener('input', function(e) {
+  const el = e.target;
+  if (el instanceof HTMLInputElement && (el.type === 'number' || el.type === 'tel' || el.classList.contains('date-input'))) {
+    const clean = toWesternDigits(el.value);
+    if (clean !== el.value) el.value = clean;
+  }
+});
+
+let currentLang = 'ar';
+let transactions = JSON.parse(localStorage.getItem('transactions') || '[]');
+let workers = JSON.parse(localStorage.getItem('workers') || '[]');
+let workDays = JSON.parse(localStorage.getItem('workDays') || '[]');
+let payments = JSON.parse(localStorage.getItem('payments') || '[]');
+let usedItemIds = JSON.parse(localStorage.getItem('usedItemIds') || '[]');
+if (!Array.isArray(usedItemIds)) usedItemIds = [];
+let showAllItems = false;
+let currentFormType = 'income';
+let currentWorkerId = null;
+let editingItemId = null;
+let editingWorkerId = null;
+
+const defaultItems = [
+  {id:"floor", nameAR:"بلاط أرضية", nameFR:"Carrelage sol", nameEN:"Floor tiles", unit:"m2", price:2500, calcType:"floor"},
+  {id:"wall", nameAR:"بلاط جدران", nameFR:"Carrelage mur", nameEN:"Wall tiles", unit:"m2", price:3000, calcType:"wall"},
+  {id:"paint", nameAR:"دهان", nameFR:"Peinture", nameEN:"Paint", unit:"m2", price:800, calcType:"paint"},
+  {id:"worktop", nameAR:"سطح عمل", nameFR:"Plan de travail", nameEN:"Worktop", unit:"ml", price:8000, calcType:"worktop"},
+  {id:"plinth", nameAR:"وزرة", nameFR:"Plinthe", nameEN:"Skirting", unit:"ml", price:500, calcType:"plinth"},
+  {id:"wall10", nameAR:"بناء جدار 10 سم", nameFR:"Mur brique 10 cm", nameEN:"Wall 10cm", unit:"m2", price:1200, calcType:"wall10"},
+  {id:"wall15", nameAR:"بناء جدار 15 سم", nameFR:"Mur brique 15 cm", nameEN:"Wall 15cm", unit:"m2", price:1600, calcType:"wall15"},
+  {id:"plaster", nameAR:"لياسة", nameFR:"Enduit", nameEN:"Plaster", unit:"m2", price:600, calcType:"plaster"},
+  {id:"ceiling", nameAR:"سقف جبسي", nameFR:"Faux plafond", nameEN:"Ceiling", unit:"m2", price:1500, calcType:"ceiling"},
+  {id:"sink", nameAR:"تركيب حوض", nameFR:"Pose évier", nameEN:"Sink install", unit:"unit", price:3000, calcType:"qty1"},
+  {id:"stove", nameAR:"تركيب فريزة", nameFR:"Pose plaque", nameEN:"Stove install", unit:"unit", price:2500, calcType:"qty1"},
+  {id:"hood", nameAR:"تركيب شفاط", nameFR:"Pose hotte", nameEN:"Hood install", unit:"unit", price:2000, calcType:"qty1"}
+];
+
+let items = JSON.parse(localStorage.getItem('items') || 'null');
+if (!Array.isArray(items) || items.length === 0) {
+  items = defaultItems;
+  localStorage.setItem('items', JSON.stringify(items));
+}
+
+function itemLabel(it) {
+  if (currentLang === 'ar') return it.nameAR;
+  if (currentLang === 'fr') return it.nameFR || it.nameAR;
+  return it.nameEN || it.nameAR;
+}
+
+const t = {
+  ar: {
+    appTitle: "محاسبة البناء", income: "المقبوض", expense: "المصروف", profit: "الرصيد",
+    calc: "حاسبة التشطيب", site: "صَفْحَةُ الْبَنّاءِ", workers: "العمال", help: "طريقة الاستخدام",
+    langBtn: "Français", backAria: "رجوع", calcTitle: "حاسبة التشطيب",
+    L: "الطول (م)", W: "العرض (م)", H: "الارتفاع (م)",
+    calcBtn: "احسب", resultsTitle: "النتائج", total: "الإجمالي",
+    colItem: "البند", colQty: "الكمية", colUnit: "الوحدة", colPrice: "السعر", colCost: "التكلفة",
+    siteTitle: "صَفْحَةُ الْبَنّاءِ", btnInc: "تسجيل قبض", btnExp: "تسجيل مصروف",
+    formInc: "تسجيل قبض", formExp: "تسجيل مصروف",
+    lblDate: "التاريخ", lblDesc: "البيان", lblCat: "التصنيف", lblAmount: "المبلغ (دج)", lblNote: "ملاحظة",
+    lblWorker: "العامل (اختياري)",
+    optMat: "مواد", optLab: "عمالة", optEq: "معدات", optTr: "نقل", optOt: "أخرى",
+    btnSave: "حفظ", lblSInc: "إجمالي المقبوض", lblSExp: "إجمالي المصروف", lblSBal: "الرصيد",
+    transTitle: "الحركات", colDate: "التاريخ", colDesc: "البيان", colType: "النوع", colCat: "التصنيف", colAmount: "المبلغ", colDel: "حذف",
+    typeInc: "قبض", typeExp: "صرف", emptyMsg: "لا توجد حركات.",
+    catMat: "مواد", catLab: "عمالة", catEq: "معدات", catTr: "نقل", catOt: "أخرى",
+    workersTitle: "العمال", btnAddWorker: "إضافة شخص", workerFormTitle: "إضافة شخص",
+    lblName: "الاسم", lblPhone: "الهاتف", lblAddress: "السكن", lblPhoto: "الصورة (اختياري)", lblWNote: "ملاحظات",
+    lblRole: "الدور", lblCalc: "طريقة الحساب", lblRate: "السعر (دج)",
+    optArtisan: "حرفي مسؤول", optAssociate: "حرفي شريك", optAssistant: "مساعد",
+    optDay: "باليومية", optM2: "بالمتر المربع", optMl: "بالمتر الطولي", optUnit: "بالقطعة", optTotal: "بالمتفق عليه",
+    btnSaveWorker: "حفظ", noWorkers: "لا يوجد عمال.",
+    lblWDue: "المستحق", lblWRec: "المقبوض", lblWBal: "الباقي له", lblWOver: "مدفوع زيادة له",
+    btnDelWorker: "حذف العامل",
+    workDaysTitle: "أيام العمل", btnAddDay: "إضافة يوم",
+    lblDayDate: "التاريخ", lblDayQty: "الكمية", lblDayRate: "السعر", lblDayNote: "ملاحظة",
+    btnSaveDay: "حفظ", paymentsTitle: "المقبوضات", btnAddPay: "إضافة دفعة",
+    lblPayDate: "التاريخ", lblPayAmount: "المبلغ", lblPayNote: "ملاحظة", btnSavePay: "حفظ",
+    roleArtisan: "حرفي مسؤول", roleAssociate: "حرفي شريك", roleAssistant: "مساعد",
+    helpTitle: "طريقة الاستخدام",
+    h1Title: "1) الرئيسية", h1Text: "ملخص مالي وأزرار التصدير والاستيراد والمسح.",
+    h2Title: "2) حاسبة التشطيب", h2a: "أدخل الأبعاد.", h2b: "اختر البنود.", h2c: "عدّل الأسعار.", h2d: "اضغط احسب ثم يمكنك الطباعة أو الحفظ PDF.",
+    h3Title: "3) صَفْحَةُ الْبَنّاءِ", h3a: "سجّل قبض أو مصروف.", h3b: "املأ البيانات.", h3c: "اختر التصنيف.", h3d: "اضغط حفظ أو اطبع كشف البناء.",
+    h4Title: "4) العمال", h4a: "أضف شخصاً بالاسم والهاتف والسكن والصورة.", h4b: "اضغط عليه.", h4c: "أضف أيام.", h4d: "أضف دفعات.", h4e: "الباقي تلقائي مع إمكانية طباعة كشف العامل.",
+    h5Title: "5) إدارة البنود", h5a: "من الحاسبة اضغط إدارة البنود.", h5b: "أضف بنداً.", h5c: "عدّل أو احذف.", h5d: "تُحفظ تلقائياً.",
+    h6Title: "6) الحماية", h6a: "كل حذف يتطلب رمز PIN (افتراضي 0000).", h6b: "غيّر الرمز من زر رمز الحذف.", h6c: "صدّر نسخة قبل المسح.",
+    mExport: "تصدير", mImport: "استيراد", mClear: "مسح الكل", mChangePin: "رمز الحذف",
+    askPinMsg: "أدخل رمز الحذف:", wrongPin: "رمز خاطئ",
+    enterOldPin: "أدخل الرمز الحالي:", enterNewPin: "أدخل الرمز الجديد (4 أرقام على الأقل):",
+    confirmNewPin: "أعد إدخال الرمز الجديد:", pinTooShort: "الرمز قصير جداً",
+    pinMismatch: "الرمزان غير متطابقين", pinChanged: "تم تغيير الرمز",
+    clearMsg1: "سيتم حذف كل البيانات نهائياً. هل أنت متأكد؟",
+    clearMsg2: "تأكيد أخير: هل تريد فعلاً المسح؟", cleared: "تم مسح كل البيانات",
+    confirmDelWorker: "حذف هذا العامل وكل بياناته؟",
+    itemsTitle: "إدارة البنود", btnAddItem: "إضافة بند جديد", btnQuickAddItem: "إضافة بند جديد", itemFormTitle: "إضافة بند جديد",
+    lblItemName: "اسم البند", lblItemUnit: "الوحدة", lblItemPrice: "السعر الافتراضي (دج)",
+    btnSaveItem: "حفظ", uM2: "متر مربع (م2)", uMl: "متر طولي (م.ط)", uUnit: "عدد / قطعة", uTotal: "إجمالي",
+    btnManageItems: "إدارة البنود", exportDone: "تم التصدير", importDone: "تم الاستيراد", importErr: "ملف غير صالح",
+    confirmImport: "سيتم استبدال كل البيانات. متابعة؟",
+    fillRequired: "يرجى ملء الحقول المطلوبة وإدخال قيمة صحيحة أكبر من صفر",
+    btnPrintCalc: "طباعة / حفظ PDF",
+    btnPrintSite: "طباعة كشف البناء / PDF",
+    btnPrintWorker: "طباعة كشف العامل / PDF",
+    printCalcTitle: "مقايسة أشغال التشطيب",
+    printSiteTitle: "كشف حسابات البناء",
+    printWorkerTitle: "كشف حساب عامل",
+    showAllItemsText: "إظهار كل البنود",
+    showUsedItemsText: "إظهار المستعملة فقط",
+    noUsedItemsMsg: "لا توجد بنود مستعملة بعد. اضغط «إظهار كل البنود» أو أضف بنداً جديداً."
+  },
+  fr: {
+    appTitle: "Comptabilité Bâtiment", income: "Encaissé", expense: "Dépensé", profit: "Solde",
+    calc: "Calculateur", site: "Chantier", workers: "Ouvriers", help: "Mode d'emploi",
+    langBtn: "English", backAria: "Retour", calcTitle: "Calculateur",
+    L: "Longueur (m)", W: "Largeur (m)", H: "Hauteur (m)",
+    calcBtn: "Calculer", resultsTitle: "Résultats", total: "Total",
+    colItem: "Article", colQty: "Qté", colUnit: "Unité", colPrice: "Prix", colCost: "Coût",
+    siteTitle: "Chantier", btnInc: "Encaissement", btnExp: "Dépense",
+    formInc: "Encaissement", formExp: "Dépense",
+    lblDate: "Date", lblDesc: "Désignation", lblCat: "Catégorie", lblAmount: "Montant (DA)", lblNote: "Remarque",
+    lblWorker: "Ouvrier (optionnel)",
+    optMat: "Matériaux", optLab: "Main d'œuvre", optEq: "Matériel", optTr: "Transport", optOt: "Autre",
+    btnSave: "Enregistrer", lblSInc: "Total encaissé", lblSExp: "Total dépensé", lblSBal: "Solde",
+    transTitle: "Transactions", colDate: "Date", colDesc: "Désignation", colType: "Type", colCat: "Catégorie", colAmount: "Montant", colDel: "Suppr.",
+    typeInc: "Encaissement", typeExp: "Dépense", emptyMsg: "Aucune transaction.",
+    catMat: "Matériaux", catLab: "Main d'œuvre", catEq: "Matériel", catTr: "Transport", catOt: "Autre",
+    workersTitle: "Ouvriers", btnAddWorker: "Ajouter", workerFormTitle: "Ajouter personne",
+    lblName: "Nom", lblPhone: "Téléphone", lblAddress: "Adresse", lblPhoto: "Photo (optionnel)", lblWNote: "Remarques",
+    lblRole: "Rôle", lblCalc: "Mode de calcul", lblRate: "Tarif (DA)",
+    optArtisan: "Artisan responsable", optAssociate: "Artisan associé", optAssistant: "Aide",
+    optDay: "À la journée", optM2: "Au m2", optMl: "Au ml", optUnit: "À la pièce", optTotal: "Au forfait",
+    btnSaveWorker: "Enregistrer", noWorkers: "Aucun ouvrier.",
+    lblWDue: "Dû", lblWRec: "Perçu", lblWBal: "Reste à payer", lblWOver: "Avance payée",
+    btnDelWorker: "Supprimer",
+    workDaysTitle: "Jours travaillés", btnAddDay: "Ajouter jour",
+    lblDayDate: "Date", lblDayQty: "Quantité", lblDayRate: "Tarif", lblDayNote: "Remarque",
+    btnSaveDay: "Enregistrer", paymentsTitle: "Paiements", btnAddPay: "Ajouter paiement",
+    lblPayDate: "Date", lblPayAmount: "Montant", lblPayNote: "Remarque", btnSavePay: "Enregistrer",
+    roleArtisan: "Artisan responsable", roleAssociate: "Artisan associé", roleAssistant: "Aide",
+    helpTitle: "Mode d'emploi",
+    h1Title: "1) Accueil", h1Text: "Résumé financier et boutons export/import/effacer.",
+    h2Title: "2) Calculateur", h2a: "Entrez dimensions.", h2b: "Cochez articles.", h2c: "Modifiez prix.", h2d: "Calculer puis imprimer ou enregistrer en PDF.",
+    h3Title: "3) Chantier", h3a: "Encaissement ou dépense.", h3b: "Remplir.", h3c: "Catégorie.", h3d: "Enregistrer ou imprimer le relevé.",
+    h4Title: "4) Ouvriers", h4a: "Ajouter nom, tél, adresse, photo.", h4b: "Cliquer.", h4c: "Jours.", h4d: "Paiements.", h4e: "Solde auto avec impression PDF.",
+    h5Title: "5) Articles", h5a: "Gérer les articles.", h5b: "Ajouter.", h5c: "Modifier/supprimer.", h5d: "Sauvegarde auto.",
+    h6Title: "6) Protection", h6a: "Chaque suppression demande un PIN (0000).", h6b: "Changer le code.", h6c: "Exporter avant.",
+    mExport: "Exporter", mImport: "Importer", mClear: "Effacer tout", mChangePin: "Code PIN",
+    askPinMsg: "Code de suppression :", wrongPin: "Code incorrect",
+    enterOldPin: "Code actuel :", enterNewPin: "Nouveau code (4 chiffres min) :",
+    confirmNewPin: "Confirmez :", pinTooShort: "Trop court",
+    pinMismatch: "Différents", pinChanged: "Code modifié",
+    clearMsg1: "Toutes les données seront supprimées. Sûr ?",
+    clearMsg2: "Confirmation finale ?", cleared: "Données supprimées",
+    confirmDelWorker: "Supprimer cet ouvrier et ses données ?",
+    itemsTitle: "Articles", btnAddItem: "Nouvel article", btnQuickAddItem: "Nouvel article", itemFormTitle: "Nouvel article",
+    lblItemName: "Nom", lblItemUnit: "Unité", lblItemPrice: "Prix (DA)",
+    btnSaveItem: "Enregistrer", uM2: "m2", uMl: "ml", uUnit: "pcs", uTotal: "total",
+    btnManageItems: "Gérer articles", exportDone: "Exporté", importDone: "Importé", importErr: "Fichier invalide",
+    confirmImport: "Toutes les données seront remplacées. Continuer ?",
+    fillRequired: "Veuillez remplir les champs et saisir une valeur supérieure à zéro",
+    btnPrintCalc: "Imprimer / PDF",
+    btnPrintSite: "Imprimer relevé chantier / PDF",
+    btnPrintWorker: "Imprimer fiche ouvrier / PDF",
+    printCalcTitle: "Devis travaux de finition",
+    printSiteTitle: "Relevé financier du chantier",
+    printWorkerTitle: "Fiche de compte ouvrier",
+    showAllItemsText: "Afficher tous les articles",
+    showUsedItemsText: "Articles utilisés uniquement",
+    noUsedItemsMsg: "Aucun article utilisé pour le moment."
+  },
+  en: {
+    appTitle: "Building Accounting", income: "Received", expense: "Spent", profit: "Balance",
+    calc: "Finishing Calc", site: "Site Ledger", workers: "Workers", help: "User Guide",
+    langBtn: "العربية", backAria: "Back", calcTitle: "Finishing Calculator",
+    L: "Length (m)", W: "Width (m)", H: "Height (m)",
+    calcBtn: "Calculate", resultsTitle: "Results", total: "Total",
+    colItem: "Item", colQty: "Qty", colUnit: "Unit", colPrice: "Price", colCost: "Cost",
+    siteTitle: "Site Ledger", btnInc: "Record Income", btnExp: "Record Expense",
+    formInc: "Record Income", formExp: "Record Expense",
+    lblDate: "Date", lblDesc: "Description", lblCat: "Category", lblAmount: "Amount (DA)", lblNote: "Note",
+    lblWorker: "Worker (optional)",
+    optMat: "Materials", optLab: "Labor", optEq: "Equipment", optTr: "Transport", optOt: "Other",
+    btnSave: "Save", lblSInc: "Total Received", lblSExp: "Total Spent", lblSBal: "Balance",
+    transTitle: "Transactions", colDate: "Date", colDesc: "Description", colType: "Type", colCat: "Category", colAmount: "Amount", colDel: "Del",
+    typeInc: "Income", typeExp: "Expense", emptyMsg: "No transactions.",
+    catMat: "Materials", catLab: "Labor", catEq: "Equipment", catTr: "Transport", catOt: "Other",
+    workersTitle: "Workers", btnAddWorker: "Add Person", workerFormTitle: "Add Person",
+    lblName: "Name", lblPhone: "Phone", lblAddress: "Address", lblPhoto: "Photo (optional)", lblWNote: "Notes",
+    lblRole: "Role", lblCalc: "Billing Method", lblRate: "Rate (DA)",
+    optArtisan: "Lead Artisan", optAssociate: "Partner Artisan", optAssistant: "Helper",
+    optDay: "By Day", optM2: "Per m2", optMl: "Per lm", optUnit: "Per Unit", optTotal: "Fixed Price",
+    btnSaveWorker: "Save", noWorkers: "No workers.",
+    lblWDue: "Due", lblWRec: "Paid", lblWBal: "Remaining Due", lblWOver: "Overpaid",
+    btnDelWorker: "Delete Worker",
+    workDaysTitle: "Work Days", btnAddDay: "Add Day",
+    lblDayDate: "Date", lblDayQty: "Quantity", lblDayRate: "Rate", lblDayNote: "Note",
+    btnSaveDay: "Save", paymentsTitle: "Payments", btnAddPay: "Add Payment",
+    lblPayDate: "Date", lblPayAmount: "Amount", lblPayNote: "Note", btnSavePay: "Save",
+    roleArtisan: "Lead Artisan", roleAssociate: "Partner Artisan", roleAssistant: "Helper",
+    helpTitle: "User Guide",
+    h1Title: "1) Home", h1Text: "Financial summary plus export, import, and clear buttons.",
+    h2Title: "2) Finishing Calculator", h2a: "Enter dimensions.", h2b: "Select items.", h2c: "Edit prices.", h2d: "Calculate then print or save as PDF.",
+    h3Title: "3) Site Ledger", h3a: "Record income or expense.", h3b: "Fill details.", h3c: "Choose category.", h3d: "Save or print site statement.",
+    h4Title: "4) Workers", h4a: "Add name, phone, address, and photo.", h4b: "Tap to view details.", h4c: "Add work days.", h4d: "Add payments.", h4e: "Automatic balance with PDF print.",
+    h5Title: "5) Manage Items", h5a: "Open item management from calculator.", h5b: "Add new item.", h5c: "Edit or delete.", h5d: "Saved automatically.",
+    h6Title: "6) Security", h6a: "Every delete requires a PIN (default 0000).", h6b: "Change PIN from PIN button.", h6c: "Export backup before clearing.",
+    mExport: "Export", mImport: "Import", mClear: "Clear All", mChangePin: "PIN Code",
+    askPinMsg: "Enter delete PIN:", wrongPin: "Wrong PIN",
+    enterOldPin: "Enter current PIN:", enterNewPin: "Enter new PIN (min 4 digits):",
+    confirmNewPin: "Confirm new PIN:", pinTooShort: "PIN too short",
+    pinMismatch: "PINs do not match", pinChanged: "PIN updated",
+    clearMsg1: "All data will be permanently deleted. Are you sure?",
+    clearMsg2: "Final confirmation: really clear all data?", cleared: "All data cleared",
+    confirmDelWorker: "Delete this worker and all related records?",
+    itemsTitle: "Manage Items", btnAddItem: "Add New Item", btnQuickAddItem: "Add New Item", itemFormTitle: "Add New Item",
+    lblItemName: "Item Name", lblItemUnit: "Unit", lblItemPrice: "Default Price (DA)",
+    btnSaveItem: "Save", uM2: "m2", uMl: "lm", uUnit: "pcs", uTotal: "total",
+    btnManageItems: "Manage Items", exportDone: "Exported", importDone: "Imported", importErr: "Invalid file",
+    confirmImport: "All existing data will be replaced. Continue?",
+    fillRequired: "Please fill required fields with a value greater than zero",
+    btnPrintCalc: "Print / Save PDF",
+    btnPrintSite: "Print Site Statement / PDF",
+    btnPrintWorker: "Print Worker Statement / PDF",
+    printCalcTitle: "Finishing Works Estimate",
+    printSiteTitle: "Site Financial Statement",
+    printWorkerTitle: "Worker Account Statement",
+    showAllItemsText: "Show All Items",
+    showUsedItemsText: "Show Used Only",
+    noUsedItemsMsg: "No used items yet. Tap 'Show All Items' or add a new item."
+  }
+};
+
+const extraT = {
+  ar: { editWorker: "تعديل بيانات العامل", lblItemQty: "الكمية",
+        qDay: "عدد الأيام", qM2: "الأمتار المربعة", qMl: "الأمتار الطولية", qUnit: "عدد القطع", qTotal: "المتفق عليه (اكتب 1)",
+        importBad: "الملف لا يحتوي بيانات صالحة" },
+  fr: { editWorker: "Modifier l'ouvrier", lblItemQty: "Qté",
+        qDay: "Nombre de jours", qM2: "Surface (m2)", qMl: "Longueur (ml)", qUnit: "Nombre de pièces", qTotal: "Forfait (mettre 1)",
+        importBad: "Le fichier ne contient pas de données valides" },
+  en: { editWorker: "Edit Worker", lblItemQty: "Qty",
+        qDay: "Number of days", qM2: "Area (m2)", qMl: "Length (lm)", qUnit: "Number of pieces", qTotal: "Fixed price (enter 1)",
+        importBad: "File has no valid data" }
+};
+['ar', 'fr', 'en'].forEach(function(l) {
+  Object.assign(t[l], extraT[l]);
+  t[l].lblQuickItemName = t[l].lblItemName;
+  t[l].lblQuickItemUnit = t[l].lblItemUnit;
+  t[l].lblQuickItemPrice = t[l].lblItemPrice;
+});
+
+function cur() {
+  if (currentLang === 'ar') return 'دج';
+  return 'DA';
+}
+
+function tr() {
+  return t[currentLang];
+}
+
+function printSection(section) {
+  const T = tr();
+  const today = todayWestern();
+  let title = T.appTitle;
+  let meta = today;
+
+  if (section === 'calc') {
+    const L = toWesternDigits(document.getElementById('length').value || '0');
+    const W = toWesternDigits(document.getElementById('width').value || '0');
+    const H = toWesternDigits(document.getElementById('height').value || '0');
+    title = T.printCalcTitle;
+    meta = today + ' | ' + T.L + ': ' + L + ' x ' + T.W + ': ' + W + ' x ' + T.H + ': ' + H;
+  } else if (section === 'site') {
+    title = T.printSiteTitle;
+    meta = today;
+  } else if (section === 'worker') {
+    const w = workers.find(function(x) { return x.id === currentWorkerId; });
+    title = T.printWorkerTitle + (w ? ' — ' + w.name : '');
+    meta = today;
+  }
+
+  document.getElementById('printDocTitle').textContent = title;
+  document.getElementById('printDocMeta').textContent = toWesternDigits(meta);
+  window.print();
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  const page = document.getElementById(id);
+  if (page) page.classList.add('active');
+  window.scrollTo(0, 0);
+  if (id === 'homePage') updateHomeStats();
+  if (id === 'sitePage') renderTransactions();
+  if (id === 'workersPage') { renderWorkers(); closeWorkerDetail(); }
+  if (id === 'itemsPage') renderItemsManage();
+  if (id === 'calcPage') renderItems();
+}
+
+function getPin() {
+  return toWesternDigits(localStorage.getItem('deletePin') || '0000');
+}
+
+function askPin(cb) {
+  const T = tr();
+  const pin = prompt(T.askPinMsg);
+  if (pin === null) return;
+  if (toWesternDigits(pin) === getPin()) cb();
+  else alert(T.wrongPin);
+}
+
+function changePin() {
+  const T = tr();
+  const oldPin = prompt(T.enterOldPin);
+  if (oldPin === null) return;
+  if (toWesternDigits(oldPin) !== getPin()) { alert(T.wrongPin); return; }
+  const newPin = prompt(T.enterNewPin);
+  if (newPin === null) return;
+  const cleanNew = toWesternDigits(newPin);
+  if (!cleanNew || cleanNew.length < 4) { alert(T.pinTooShort); return; }
+  const confirmPin = prompt(T.confirmNewPin);
+  if (toWesternDigits(confirmPin || '') !== cleanNew) { alert(T.pinMismatch); return; }
+  localStorage.setItem('deletePin', cleanNew);
+  alert(T.pinChanged);
+}
+
+function exportData() {
+  const T = tr();
+  const today = todayWestern();
+  const backup = {
+    title: T.appTitle,
+    date: new Date().toISOString(),
+    version: '1.6',
+    data: { transactions, workers, workDays, payments, items, usedItemIds }
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'backup_building_' + today + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  alert(T.exportDone);
+}
+
+function triggerImport() {
+  document.getElementById('importFile').click();
+}
+
+function handleImport(event) {
+  const input = event.target;
+  const file = input && input.files ? input.files[0] : null;
+  if (!file) return;
+  const T = tr();
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const backup = JSON.parse(String(e.target.result || ''));
+      if (!backup || typeof backup.data !== 'object') throw new Error('invalid');
+      const bDate = toWesternDigits((backup.date || '').split('T')[0]);
+      const okArr = function(k) { return backup.data[k] === undefined || Array.isArray(backup.data[k]); };
+      if (!['transactions', 'workers', 'workDays', 'payments', 'items', 'usedItemIds'].every(okArr)) { alert(T.importBad); return; }
+      if (!confirm(T.confirmImport + '\n' + (backup.title || '') + ' — ' + bDate)) return;
+      let pinOk = false;
+      askPin(function() { pinOk = true; });
+      if (!pinOk) return;
+      transactions = Array.isArray(backup.data.transactions) ? backup.data.transactions : [];
+      workers = Array.isArray(backup.data.workers) ? backup.data.workers : [];
+      workDays = Array.isArray(backup.data.workDays) ? backup.data.workDays : [];
+      payments = Array.isArray(backup.data.payments) ? backup.data.payments : [];
+      items = (Array.isArray(backup.data.items) && backup.data.items.length > 0) ? backup.data.items : defaultItems;
+      usedItemIds = Array.isArray(backup.data.usedItemIds) ? backup.data.usedItemIds : [];
+      localStorage.setItem('transactions', JSON.stringify(transactions));
+      localStorage.setItem('workers', JSON.stringify(workers));
+      localStorage.setItem('workDays', JSON.stringify(workDays));
+      localStorage.setItem('payments', JSON.stringify(payments));
+      localStorage.setItem('items', JSON.stringify(items));
+      localStorage.setItem('usedItemIds', JSON.stringify(usedItemIds));
+      alert(T.importDone);
+      showPage('homePage');
+      renderItems(true); renderWorkers(); renderTransactions(); updateHomeStats();
+    } catch (_) {
+      alert(T.importErr);
+    }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+function clearAllData() {
+  const T = tr();
+  if (!confirm(T.clearMsg1)) return;
+  askPin(function() {
+    if (!confirm(T.clearMsg2)) return;
+    ['transactions', 'workers', 'workDays', 'payments', 'items', 'usedItemIds', 'deletePin'].forEach(function(k) {
+      localStorage.removeItem(k);
+    });
+    transactions = [];
+    workers = [];
+    workDays = [];
+    payments = [];
+    usedItemIds = [];
+    items = defaultItems;
+    localStorage.setItem('items', JSON.stringify(items));
+    alert(T.cleared);
+    showPage('homePage');
+    renderItems(true); renderWorkers(); renderTransactions(); updateHomeStats();
+  });
+}
+
+function updateHomeStats() {
+  let inc = 0, exp = 0;
+  transactions.forEach(function(x) {
+    if (x.type === 'income') inc += Number(x.amount) || 0;
+    else exp += Number(x.amount) || 0;
+  });
+  document.getElementById('homeIncome').textContent = fmt(inc) + ' ' + cur();
+  document.getElementById('homeExpense').textContent = fmt(exp) + ' ' + cur();
+  document.getElementById('homeProfit').textContent = fmt(inc - exp) + ' ' + cur();
+}
+
+function openForm(type) {
+  currentFormType = type;
+  const T = tr();
+  document.getElementById('formTitle').textContent = type === 'income' ? T.formInc : T.formExp;
+  document.getElementById('catField').style.display = type === 'expense' ? 'block' : 'none';
+  document.getElementById('workerField').style.display = 'none';
+  document.getElementById('fCat').value = 'material';
+  document.getElementById('fDate').value = todayWestern();
+  document.getElementById('fDesc').value = '';
+  document.getElementById('fAmount').value = '';
+  document.getElementById('fAmount').placeholder = '0';
+  document.getElementById('fNote').value = '';
+  const ws = document.getElementById('fWorker');
+  ws.innerHTML = '<option value="">—</option>' + workers.map(function(w) {
+    return '<option value="' + w.id + '">' + esc(w.name) + '</option>';
+  }).join('');
+  const box = document.getElementById('formBox');
+  box.classList.remove('hidden');
+  box.scrollIntoView({ behavior: 'smooth' });
+}
+
+const fCatEl = document.getElementById('fCat');
+if (fCatEl) {
+  fCatEl.addEventListener('change', function() {
+    document.getElementById('workerField').style.display = this.value === 'labor' ? 'block' : 'none';
+  });
+}
+
+function saveTransaction() {
+  const T = tr();
+  const date = toWesternDigits(document.getElementById('fDate').value.trim());
+  const desc = document.getElementById('fDesc').value.trim();
+  const amount = parseFloat(toWesternDigits(document.getElementById('fAmount').value)) || 0;
+  const cat = document.getElementById('fCat').value;
+  const workerId = document.getElementById('fWorker').value;
+  const note = document.getElementById('fNote').value.trim();
+  if (!date || !desc || amount <= 0) { alert(T.fillRequired); return; }
+  const txId = Date.now();
+  transactions.push({ id: txId, date, desc, amount, type: currentFormType, cat: currentFormType === 'expense' ? cat : '', note });
+  if (currentFormType === 'expense' && cat === 'labor' && workerId) {
+    payments.push({ id: txId + 1, workerId: parseInt(workerId, 10), date, amount, note: desc, txId: txId });
+    localStorage.setItem('payments', JSON.stringify(payments));
+  }
+  localStorage.setItem('transactions', JSON.stringify(transactions));
+  document.getElementById('formBox').classList.add('hidden');
+  renderTransactions(); updateHomeStats();
+}
+
+function deleteTransaction(id) {
+  askPin(function() {
+    transactions = transactions.filter(function(x) { return x.id !== id; });
+    payments = payments.filter(function(p) { return p.txId !== id; });
+    localStorage.setItem('payments', JSON.stringify(payments));
+    localStorage.setItem('transactions', JSON.stringify(transactions));
+    renderTransactions(); updateHomeStats();
+  });
+}
+
+function renderTransactions() {
+  const T = tr();
+  let inc = 0, exp = 0;
+  transactions.forEach(function(x) {
+    if (x.type === 'income') inc += Number(x.amount) || 0;
+    else exp += Number(x.amount) || 0;
+  });
+
+  document.getElementById('siteIncome').textContent = fmt(inc) + ' ' + cur();
+  document.getElementById('siteExpense').textContent = fmt(exp) + ' ' + cur();
+  document.getElementById('siteBalance').textContent = fmt(inc - exp) + ' ' + cur();
+
+  const table = document.getElementById('transTable');
+  if (transactions.length === 0) {
+    table.innerHTML = '<tr><td colspan="6" class="empty-msg">' + T.emptyMsg + '</td></tr>';
+    return;
+  }
+
+  const catName = function(c) {
+    if (c === 'material') return T.catMat;
+    if (c === 'labor') return T.catLab;
+    if (c === 'equip') return T.catEq;
+    if (c === 'transport') return T.catTr;
+    return T.catOt;
+  };
+
+  let rowsHtml = '';
+  transactions.slice().reverse().forEach(function(x) {
+    const color = x.type === 'income' ? 'var(--success)' : 'var(--danger)';
+    const typeName = x.type === 'income' ? T.typeInc : T.typeExp;
+    const cat = x.type === 'expense' ? catName(x.cat) : '—';
+
+    rowsHtml += '<tr>' +
+      '<td>' + toWesternDigits(x.date) + '</td>' +
+      '<td>' + esc(x.desc) + '</td>' +
+      '<td style="color:' + color + '">' + typeName + '</td>' +
+      '<td>' + cat + '</td>' +
+      '<td>' + fmt(x.amount) + '</td>' +
+      '<td><button class="del-btn" onclick="deleteTransaction(' + x.id + ')">X</button></td>' +
+    '</tr>';
+  });
+
+  table.innerHTML = '<thead><tr>' +
+    '<th>' + T.colDate + '</th>' +
+    '<th>' + T.colDesc + '</th>' +
+    '<th>' + T.colType + '</th>' +
+    '<th>' + T.colCat + '</th>' +
+    '<th>' + T.colAmount + '</th>' +
+    '<th>' + T.colDel + '</th>' +
+  '</tr></thead><tbody>' + rowsHtml + '</tbody>';
+}
+
+function editWorker(id) {
+  const w = workers.find(function(x) { return x.id === id; });
+  if (!w) return;
+  editingWorkerId = id;
+  const wf = document.getElementById('workerForm');
+  wf.classList.remove('hidden');
+  document.getElementById('wName').value = w.name;
+  document.getElementById('wPhone').value = w.phone || '';
+  document.getElementById('wAddress').value = w.address || '';
+  document.getElementById('wRole').value = w.role;
+  document.getElementById('wCalc').value = w.calc || 'day';
+  document.getElementById('wRate').value = Number(w.rate) > 0 ? w.rate : '';
+  document.getElementById('wNote').value = w.note || '';
+  document.getElementById('wPhoto').value = '';
+  document.getElementById('photoPreview').innerHTML = w.photo
+    ? '<img src="' + w.photo + '" style="width:80px;height:80px;object-fit:cover;border-radius:50%;border:3px solid var(--accent);">' : '';
+  wf.scrollIntoView({ behavior: 'smooth' });
+}
+
+function openWorkerForm() {
+  editingWorkerId = null;
+  const wf = document.getElementById('workerForm');
+  wf.classList.remove('hidden');
+  document.getElementById('wName').value = '';
+  document.getElementById('wPhone').value = '';
+  document.getElementById('wAddress').value = '';
+  document.getElementById('wRate').value = '';
+  document.getElementById('wRate').placeholder = '0';
+  document.getElementById('wNote').value = '';
+  document.getElementById('wPhoto').value = '';
+  document.getElementById('photoPreview').innerHTML = '';
+  wf.scrollIntoView({ behavior: 'smooth' });
+}
+
+const wPhotoEl = document.getElementById('wPhoto');
+if (wPhotoEl) {
+  wPhotoEl.addEventListener('change', function(e) {
+    const input = e.target;
+    const file = input && input.files ? input.files[0] : null;
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      document.getElementById('photoPreview').innerHTML =
+        '<img src="' + ev.target.result + '" style="width:80px;height:80px;object-fit:cover;border-radius:50%;border:3px solid var(--accent);">';
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function saveWorker() {
+  const T = tr();
+  const name = document.getElementById('wName').value.trim();
+  const phone = toWesternDigits(document.getElementById('wPhone').value.trim());
+  const address = document.getElementById('wAddress').value.trim();
+  const role = document.getElementById('wRole').value;
+  const calc = document.getElementById('wCalc').value;
+  const rate = parseFloat(toWesternDigits(document.getElementById('wRate').value)) || 0;
+  const note = document.getElementById('wNote').value.trim();
+  const photoInput = document.getElementById('wPhoto');
+  if (!name) { alert(T.fillRequired); return; }
+  const old = workers.find(function(x) { return x.id === editingWorkerId; });
+  const wid = old ? old.id : Date.now();
+  const oldPhoto = old ? old.photo : '';
+  if (photoInput.files && photoInput.files[0]) {
+    const file = photoInput.files[0];
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const MAX = 300;
+        let w = img.width, h = img.height;
+        if (w > h) { if (w > MAX) { h = h * MAX / w; w = MAX; } }
+        else { if (h > MAX) { w = w * MAX / h; h = MAX; } }
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (ctx) ctx.drawImage(img, 0, 0, w, h);
+        finishSaveWorker({ id: wid, name, phone, address, role, calc, rate, note, photo: canvas.toDataURL('image/jpeg', 0.7) });
+      };
+      img.src = String(e.target.result || '');
+    };
+    reader.readAsDataURL(file);
+  } else {
+    finishSaveWorker({ id: wid, name, phone, address, role, calc, rate, note, photo: oldPhoto });
+  }
+}
+
+function finishSaveWorker(w) {
+  const idx = workers.findIndex(function(x) { return x.id === w.id; });
+  if (idx >= 0) workers[idx] = w; else workers.push(w);
+  editingWorkerId = null;
+  localStorage.setItem('workers', JSON.stringify(workers));
+  document.getElementById('workerForm').classList.add('hidden');
+  renderWorkers();
+  if (currentWorkerId) openWorkerDetail(currentWorkerId);
+}
+
+function renderWorkers() {
+  const T = tr();
+  const box = document.getElementById('workersList');
+  if (workers.length === 0) { box.innerHTML = '<div class="empty-msg">' + T.noWorkers + '</div>'; return; }
+  box.innerHTML = workers.map(function(w) {
+    const due = workDays.filter(function(d) { return d.workerId === w.id; }).reduce(function(s, d) { return s + (Number(d.total) || 0); }, 0);
+    const rec = payments.filter(function(p) { return p.workerId === w.id; }).reduce(function(s, p) { return s + (Number(p.amount) || 0); }, 0);
+    const bal = due - rec;
+    const roleName = w.role === 'artisan' ? T.roleArtisan : w.role === 'associate' ? T.roleAssociate : T.roleAssistant;
+    const roleClass = w.role === 'artisan' ? 'role-artisan' : w.role === 'associate' ? 'role-associate' : 'role-assistant';
+
+    const avatar = w.photo
+      ? '<img src="' + w.photo + '" style="width:56px;height:56px;object-fit:cover;border-radius:50%;border:3px solid var(--accent);flex-shrink:0;">'
+      : '<div style="width:56px;height:56px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;flex-shrink:0;">' + esc(w.name.charAt(0)) + '</div>';
+
+    const balLabel = bal >= 0 ? T.lblWBal : T.lblWOver;
+    const balColor = bal >= 0 ? 'var(--success)' : 'var(--danger)';
+
+    return '<div class="worker-card" onclick="openWorkerDetail(' + w.id + ')">' +
+      avatar + '<div style="flex:1;">' +
+      '<div class="name">' + esc(w.name) + ' <span class="role-badge ' + roleClass + '">' + roleName + '</span></div>' +
+      (w.phone ? '<div class="info">' + esc(toWesternDigits(w.phone)) + '</div>' : '') +
+      (w.address ? '<div class="info">' + esc(w.address) + '</div>' : '') +
+      '<div class="balance" style="color:' + balColor + '">' + balLabel + ': ' + fmt(Math.abs(bal)) + ' ' + cur() + '</div>' +
+      '</div></div>';
+  }).join('');
+}
+
+function openWorkerDetail(id) {
+  currentWorkerId = id;
+  const T = tr();
+  const w = workers.find(function(x) { return x.id === id; });
+  if (!w) return;
+  document.getElementById('workersList').classList.add('hidden');
+  document.getElementById('btnAddWorker').classList.add('hidden');
+  document.getElementById('workerDetail').classList.remove('hidden');
+  document.getElementById('wdName').textContent = w.name;
+  const roleName = w.role === 'artisan' ? T.roleArtisan : w.role === 'associate' ? T.roleAssociate : T.roleAssistant;
+  document.getElementById('wdRole').textContent = roleName + ' — ' + fmt(w.rate) + ' ' + cur();
+  document.getElementById('wdPhone').textContent = w.phone ? toWesternDigits(w.phone) : '';
+  document.getElementById('wdAddress').textContent = w.address ? w.address : '';
+  document.getElementById('wdNote').textContent = w.note ? w.note : '';
+  const av = document.getElementById('wdAvatar');
+  if (w.photo) av.innerHTML = '<img src="' + w.photo + '" style="width:80px;height:80px;object-fit:cover;border-radius:50%;border:3px solid var(--accent);">';
+  else av.innerHTML = '<div style="width:80px;height:80px;border-radius:50%;background:var(--primary);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;">' + esc(w.name.charAt(0)) + '</div>';
+  document.getElementById('btnDelWorker').onclick = function() { deleteWorker(currentWorkerId); };
+  renderWorkerDetail();
+  window.scrollTo(0, 0);
+}
+
+function closeWorkerDetail() {
+  currentWorkerId = null;
+  document.getElementById('workerDetail').classList.add('hidden');
+  document.getElementById('workersList').classList.remove('hidden');
+  document.getElementById('btnAddWorker').classList.remove('hidden');
+  renderWorkers();
+}
+
+function deleteWorker(id) {
+  const T = tr();
+  if (!confirm(T.confirmDelWorker)) return;
+  askPin(function() {
+    workers = workers.filter(function(w) { return w.id !== id; });
+    workDays = workDays.filter(function(d) { return d.workerId !== id; });
+    const txIds = payments.filter(function(p) { return p.workerId === id && p.txId; }).map(function(p) { return p.txId; });
+    transactions = transactions.filter(function(x) { return txIds.indexOf(x.id) === -1; });
+    localStorage.setItem('transactions', JSON.stringify(transactions));
+    payments = payments.filter(function(p) { return p.workerId !== id; });
+    localStorage.setItem('workers', JSON.stringify(workers));
+    localStorage.setItem('workDays', JSON.stringify(workDays));
+    localStorage.setItem('payments', JSON.stringify(payments));
+    closeWorkerDetail(); updateHomeStats();
+  });
+}
+
+function deleteWorkDay(dayId) {
+  askPin(function() {
+    workDays = workDays.filter(function(d) { return d.id !== dayId; });
+    localStorage.setItem('workDays', JSON.stringify(workDays));
+    renderWorkerDetail();
+  });
+}
+
+function deletePayment(payId) {
+  askPin(function() {
+    const pay = payments.find(function(p) { return p.id === payId; });
+    if (pay && pay.txId) {
+      transactions = transactions.filter(function(x) { return x.id !== pay.txId; });
+      localStorage.setItem('transactions', JSON.stringify(transactions));
+    }
+    payments = payments.filter(function(p) { return p.id !== payId; });
+    localStorage.setItem('payments', JSON.stringify(payments));
+    renderWorkerDetail(); updateHomeStats();
+  });
+}
+
+function renderWorkerDetail() {
+  const T = tr();
+  const w = workers.find(function(x) { return x.id === currentWorkerId; });
+  if (!w) return;
+  const days = workDays.filter(function(d) { return d.workerId === w.id; });
+  const pays = payments.filter(function(p) { return p.workerId === w.id; });
+  const due = days.reduce(function(s, d) { return s + (Number(d.total) || 0); }, 0);
+  const rec = pays.reduce(function(s, p) { return s + (Number(p.amount) || 0); }, 0);
+  const bal = due - rec;
+  document.getElementById('wdDue').textContent = fmt(due) + ' ' + cur();
+  document.getElementById('wdRec').textContent = fmt(rec) + ' ' + cur();
+  document.getElementById('wdBal').textContent = fmt(Math.abs(bal)) + ' ' + cur();
+  document.getElementById('lblWBal').textContent = bal >= 0 ? T.lblWBal : T.lblWOver;
+
+  const dt = document.getElementById('workDaysTable');
+  if (days.length === 0) dt.innerHTML = '<tr><td colspan="5" class="empty-msg">—</td></tr>';
+  else dt.innerHTML = '<thead><tr><th>' + T.colDate + '</th><th>' + T.lblDayQty + '</th><th>' + T.lblDayRate + '</th><th>' + T.total + '</th><th>' + T.colDel + '</th></tr></thead><tbody>' +
+    days.map(function(d) {
+      return '<tr><td>' + toWesternDigits(d.date) + '</td><td>' + fmt(d.qty) + '</td><td>' + fmt(d.rate) + '</td><td>' + fmt(d.total) + '</td><td><button class="del-btn" onclick="deleteWorkDay(' + d.id + ')">X</button></td></tr>';
+    }).join('') + '</tbody>';
+
+  const pt = document.getElementById('paymentsTable');
+  if (pays.length === 0) pt.innerHTML = '<tr><td colspan="4" class="empty-msg">—</td></tr>';
+  else pt.innerHTML = '<thead><tr><th>' + T.colDate + '</th><th>' + T.lblPayAmount + '</th><th>' + T.lblPayNote + '</th><th>' + T.colDel + '</th></tr></thead><tbody>' +
+    pays.map(function(p) {
+      return '<tr><td>' + toWesternDigits(p.date) + '</td><td>' + fmt(p.amount) + '</td><td>' + esc(p.note || '—') + '</td><td><button class="del-btn" onclick="deletePayment(' + p.id + ')">X</button></td></tr>';
+    }).join('') + '</tbody>';
+}
+
+function openWorkDayForm() {
+  document.getElementById('workDayForm').classList.remove('hidden');
+  document.getElementById('dDate').value = todayWestern();
+  document.getElementById('dQty').value = '';
+  document.getElementById('dQty').placeholder = '0';
+  const w = workers.find(function(x) { return x.id === currentWorkerId; });
+  if (w) {
+    const qk = { day: 'qDay', m2: 'qM2', ml: 'qMl', unit: 'qUnit', total: 'qTotal' }[w.calc] || 'lblDayQty';
+    document.getElementById('lblDayQty').textContent = tr()[qk];
+  }
+  if (w && Number(w.rate) > 0) {
+    document.getElementById('dRate').value = toWesternDigits(w.rate);
+  } else {
+    document.getElementById('dRate').value = '';
+    document.getElementById('dRate').placeholder = '0';
+  }
+  document.getElementById('dNote').value = '';
+}
+
+function saveWorkDay() {
+  const T = tr();
+  const date = toWesternDigits(document.getElementById('dDate').value.trim());
+  const qty = parseFloat(toWesternDigits(document.getElementById('dQty').value)) || 0;
+  const rate = parseFloat(toWesternDigits(document.getElementById('dRate').value)) || 0;
+  const note = document.getElementById('dNote').value.trim();
+  if (!date || qty <= 0 || rate <= 0) { alert(T.fillRequired); return; }
+  workDays.push({ id: Date.now(), workerId: currentWorkerId, date, qty, rate, total: qty * rate, note });
+  localStorage.setItem('workDays', JSON.stringify(workDays));
+  document.getElementById('workDayForm').classList.add('hidden');
+  renderWorkerDetail();
+}
+
+function openPaymentForm() {
+  document.getElementById('paymentForm').classList.remove('hidden');
+  document.getElementById('pDate').value = todayWestern();
+  document.getElementById('pAmount').value = '';
+  document.getElementById('pAmount').placeholder = '0';
+  document.getElementById('pNote').value = '';
+}
+
+function savePayment() {
+  const T = tr();
+  const date = toWesternDigits(document.getElementById('pDate').value.trim());
+  const amount = parseFloat(toWesternDigits(document.getElementById('pAmount').value)) || 0;
+  const note = document.getElementById('pNote').value.trim();
+  if (!date || amount <= 0) { alert(T.fillRequired); return; }
+  const txId = Date.now();
+  const w = workers.find(function(x) { return x.id === currentWorkerId; });
+  transactions.push({ id: txId, date, desc: (w ? w.name : '') + (note ? ' — ' + note : ''), amount, type: 'expense', cat: 'labor', note: '' });
+  payments.push({ id: txId + 1, workerId: currentWorkerId, date, amount, note, txId: txId });
+  localStorage.setItem('transactions', JSON.stringify(transactions));
+  localStorage.setItem('payments', JSON.stringify(payments));
+  document.getElementById('paymentForm').classList.add('hidden');
+  renderWorkerDetail(); updateHomeStats();
+}
+
+function markItemUsed(id) {
+  if (!usedItemIds.includes(id)) {
+    usedItemIds.push(id);
+    localStorage.setItem('usedItemIds', JSON.stringify(usedItemIds));
+  }
+}
+
+function toggleShowAllItems() {
+  showAllItems = !showAllItems;
+  updateToggleItemsLabel();
+  renderItems();
+}
+
+function updateToggleItemsLabel() {
+  const T = tr();
+  const btn = document.getElementById('toggleAllItemsBtn');
+  if (btn) btn.textContent = showAllItems ? T.showUsedItemsText : T.showAllItemsText;
+}
+
+function renderItems(reset) {
+  const T = tr();
+  const box = document.getElementById('itemsList');
+  const saved = {};
+  if (!reset) {
+    box.querySelectorAll('input').forEach(function(i) { saved[i.id] = i.type === 'checkbox' ? i.checked : i.value; });
+  }
+  box.innerHTML = '';
+  updateToggleItemsLabel();
+
+  const visibleItems = showAllItems
+    ? items
+    : items.filter(function(it) { return usedItemIds.includes(it.id); });
+
+  if (visibleItems.length === 0) {
+    box.innerHTML = '<div class="empty-msg">' + T.noUsedItemsMsg + '</div>';
+    return;
+  }
+
+  visibleItems.forEach(function(it) {
+    const name = itemLabel(it);
+    const val = Number(it.price) > 0 ? toWesternDigits(it.price) : '';
+    const isChecked = usedItemIds.includes(it.id) ? ' checked' : '';
+    const div = document.createElement('div');
+    div.className = 'item-row';
+    const qtyIn = it.calcType === 'qty1'
+      ? '<input type="number" class="item-price" style="width:70px" id="qt_' + it.id + '" value="1" step="any" placeholder="' + T.lblItemQty + '" inputmode="decimal">' : '';
+    div.innerHTML = '<input type="checkbox" id="chk_' + it.id + '"' + isChecked + '><span class="item-name">' + esc(name) + '</span>' + qtyIn + '<input type="number" class="item-price" id="pr_' + it.id + '" value="' + val + '" placeholder="0" inputmode="decimal">';
+    box.appendChild(div);
+  });
+  Object.keys(saved).forEach(function(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = saved[id]; else el.value = saved[id];
+  });
+}
+
+function calculate() {
+  const L = parseFloat(toWesternDigits(document.getElementById('length').value)) || 0;
+  const W = parseFloat(toWesternDigits(document.getElementById('width').value)) || 0;
+  const H = parseFloat(toWesternDigits(document.getElementById('height').value)) || 0;
+  const areaFloor = L * W;
+  const perimeter = 2 * (L + W);
+  const areaWalls = perimeter * H;
+  const areaCeiling = L * W;
+  const rows = [];
+  let total = 0;
+
+  items.forEach(function(it) {
+    const chk = document.getElementById('chk_' + it.id);
+    if (!(chk instanceof HTMLInputElement)) return;
+    if (!chk.checked) {
+      if (usedItemIds.includes(it.id)) {
+        usedItemIds = usedItemIds.filter(function(u) { return u !== it.id; });
+        localStorage.setItem('usedItemIds', JSON.stringify(usedItemIds));
+      }
+      return;
+    }
+    markItemUsed(it.id);
+    const priceEl = document.getElementById('pr_' + it.id);
+    const price = priceEl instanceof HTMLInputElement ? (parseFloat(toWesternDigits(priceEl.value)) || 0) : 0;
+    const name = itemLabel(it);
+    let qty = 0;
+    const ct = it.calcType;
+    if (ct === 'floor') qty = areaFloor * 1.1;
+    else if (ct === 'wall') qty = areaWalls * 1.1;
+    else if (ct === 'paint') qty = areaWalls + areaCeiling;
+    else if (ct === 'worktop') qty = Math.max(0, L + W - 0.6);
+    else if (ct === 'plinth') qty = perimeter;
+    else if (ct === 'wall10' || ct === 'wall15') qty = areaWalls;
+    else if (ct === 'plaster') qty = areaWalls;
+    else if (ct === 'ceiling') qty = areaCeiling;
+    else if (ct === 'qty1') { const q = document.getElementById('qt_' + it.id); qty = q ? (parseFloat(toWesternDigits(q.value)) || 0) : 1; }
+    qty = Math.round(qty * 100) / 100;
+    const cost = Math.round(qty * price);
+    total += cost;
+    const unitName = it.unit === 'm2' ? 'm2' : it.unit === 'ml' ? 'lm' : it.unit === 'unit' ? 'pcs' : 'total';
+    rows.push({ name, qty, unit: unitName, price, cost });
+  });
+
+  const T = tr();
+  document.getElementById('resultTable').innerHTML =
+    '<thead><tr><th>' + T.colItem + '</th><th>' + T.colQty + '</th><th>' + T.colUnit + '</th><th>' + T.colPrice + '</th><th>' + T.colCost + '</th></tr></thead>' +
+    '<tbody>' +
+      rows.map(function(r) {
+        return '<tr><td>' + esc(r.name) + '</td><td>' + fmt(r.qty) + '</td><td>' + r.unit + '</td><td>' + fmt(r.price) + '</td><td>' + fmt(r.cost) + '</td></tr>';
+      }).join('') +
+      '<tr class="total-row"><td colspan="4">' + T.total + '</td><td>' + fmt(total) + ' ' + cur() + '</td></tr>' +
+    '</tbody>';
+  const resBox = document.getElementById('resultBox');
+  resBox.classList.remove('hidden');
+  resBox.scrollIntoView({ behavior: 'smooth' });
+}
+
+function quickOpenNewItem() {
+  document.getElementById('qiName').value = '';
+  document.getElementById('qiPrice').value = '';
+  document.getElementById('qiPrice').placeholder = '0';
+  const form = document.getElementById('quickItemForm');
+  form.classList.remove('hidden');
+  form.scrollIntoView({ behavior: 'smooth' });
+}
+
+function saveQuickItem() {
+  const T = tr();
+  const name = document.getElementById('qiName').value.trim();
+  const unit = document.getElementById('qiUnit').value;
+  const price = parseFloat(toWesternDigits(document.getElementById('qiPrice').value)) || 0;
+  if (!name) { alert(T.fillRequired); return; }
+  const newId = 'custom_' + Date.now();
+  items.push({ id: newId, nameAR: name, nameFR: name, nameEN: name, unit, price, calcType: 'qty1' });
+  markItemUsed(newId);
+  localStorage.setItem('items', JSON.stringify(items));
+  document.getElementById('quickItemForm').classList.add('hidden');
+  renderItems();
+  renderItemsManage();
+}
+
+function openItemForm() {
+  editingItemId = null;
+  document.getElementById('iName').value = '';
+  document.getElementById('iPrice').value = '';
+  document.getElementById('iPrice').placeholder = '0';
+  const form = document.getElementById('itemForm');
+  form.classList.remove('hidden');
+  form.scrollIntoView({ behavior: 'smooth' });
+}
+
+function saveItem() {
+  const T = tr();
+  const name = document.getElementById('iName').value.trim();
+  const unit = document.getElementById('iUnit').value;
+  const price = parseFloat(toWesternDigits(document.getElementById('iPrice').value)) || 0;
+  if (!name) { alert(T.fillRequired); return; }
+  if (editingItemId) {
+    const it = items.find(function(i) { return i.id === editingItemId; });
+    if (it) { it.nameAR = name; it.nameFR = name; it.nameEN = name; it.unit = unit; it.price = price; }
+  } else {
+    const newId = 'custom_' + Date.now();
+    items.push({ id: newId, nameAR: name, nameFR: name, nameEN: name, unit, price, calcType: 'qty1' });
+    markItemUsed(newId);
+  }
+  localStorage.setItem('items', JSON.stringify(items));
+  document.getElementById('itemForm').classList.add('hidden');
+  renderItemsManage();
+  renderItems(true);
+}
+
+function renderItemsManage() {
+  const box = document.getElementById('itemsManageList');
+  box.innerHTML = items.map(function(it) {
+    const name = itemLabel(it);
+    const unitName = it.unit === 'm2' ? 'm2' : it.unit === 'ml' ? 'lm' : it.unit === 'unit' ? 'pcs' : 'total';
+    return '<div class="item-row">' +
+      '<span class="item-name">' + esc(name) + '</span>' +
+      '<span style="color:var(--text-dim); font-size:13px;">' + unitName + '</span>' +
+      '<span style="color:var(--accent); font-weight:900;">' + fmt(it.price) + ' ' + cur() + '</span>' +
+      '<button class="edit-btn" onclick="editItem(\'' + it.id + '\')" title="تعديل">&#x270D;&#xFE0E;</button>' +
+      '<button class="del-btn" onclick="deleteItem(\'' + it.id + '\')" title="حذف">X</button>' +
+    '</div>';
+  }).join('');
+}
+
+function editItem(id) {
+  const it = items.find(function(i) { return i.id === id; });
+  if (!it) return;
+  editingItemId = id;
+  document.getElementById('iName').value = itemLabel(it);
+  document.getElementById('iUnit').value = it.unit;
+  document.getElementById('iPrice').value = Number(it.price) > 0 ? toWesternDigits(it.price) : '';
+  document.getElementById('iPrice').placeholder = '0';
+  const form = document.getElementById('itemForm');
+  form.classList.remove('hidden');
+  form.scrollIntoView({ behavior: 'smooth' });
+}
+
+function deleteItem(id) {
+  askPin(function() {
+    items = items.filter(function(i) { return i.id !== id; });
+    usedItemIds = usedItemIds.filter(function(uid) { return uid !== id; });
+    localStorage.setItem('items', JSON.stringify(items));
+    localStorage.setItem('usedItemIds', JSON.stringify(usedItemIds));
+    renderItemsManage();
+    renderItems(true);
+  });
+}
+
+function applyLang(lang) {
+  currentLang = lang;
+  const T = tr();
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const set = function(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const setAria = function(id, v) { const el = document.getElementById(id); if (el) el.setAttribute('aria-label', v); };
+  set('appTitle', T.appTitle); set('lblIncome', T.income); set('lblExpense', T.expense); set('lblProfit', T.profit);
+  set('m1', T.calc); set('m2', T.site); set('m3', T.workers); set('m5', T.help);
+  set('langBtn', T.langBtn);
+  setAria('backBtn', T.backAria); setAria('backBtn2', T.backAria); setAria('backBtn3', T.backAria);
+  setAria('backBtnW', T.backAria); setAria('backToWorkers', T.backAria); setAria('backBtnI', T.backAria);
+  set('calcTitle', T.calcTitle); set('lblL', T.L); set('lblW', T.W); set('lblH', T.H);
+  set('calcBtn', T.calcBtn); set('resultsTitle', T.resultsTitle);
+  set('siteTitle', T.siteTitle); set('btnInc', T.btnInc); set('btnExp', T.btnExp);
+  set('lblDate', T.lblDate); set('lblDesc', T.lblDesc); set('lblCat', T.lblCat); set('lblAmount', T.lblAmount); set('lblNote', T.lblNote); set('lblWorker', T.lblWorker);
+  set('optMat', T.optMat); set('optLab', T.optLab); set('optEq', T.optEq); set('optTr', T.optTr); set('optOt', T.optOt);
+  set('btnSave', T.btnSave); set('lblSInc', T.lblSInc); set('lblSExp', T.lblSExp); set('lblSBal', T.lblSBal); set('transTitle', T.transTitle);
+  set('workersTitle', T.workersTitle); set('btnAddWorker', T.btnAddWorker); set('workerFormTitle', T.workerFormTitle);
+  set('lblName', T.lblName); set('lblPhone', T.lblPhone); set('lblAddress', T.lblAddress); set('lblPhoto', T.lblPhoto); set('lblWNote', T.lblWNote);
+  set('lblRole', T.lblRole); set('lblCalc', T.lblCalc); set('lblRate', T.lblRate);
+  set('optArtisan', T.optArtisan); set('optAssociate', T.optAssociate); set('optAssistant', T.optAssistant);
+  set('optDay', T.optDay); set('optM2', T.optM2); set('optMl', T.optMl); set('optUnit', T.optUnit); set('optTotal', T.optTotal);
+  set('btnSaveWorker', T.btnSaveWorker); set('btnDelWorker', T.btnDelWorker); set('btnEditWorker', T.editWorker);
+  set('lblWDue', T.lblWDue); set('lblWRec', T.lblWRec);
+  set('workDaysTitle', T.workDaysTitle); set('btnAddDay', T.btnAddDay);
+  set('lblDayDate', T.lblDayDate); set('lblDayQty', T.lblDayQty); set('lblDayRate', T.lblDayRate); set('lblDayNote', T.lblDayNote); set('btnSaveDay', T.btnSaveDay);
+  set('paymentsTitle', T.paymentsTitle); set('btnAddPay', T.btnAddPay);
+  set('lblPayDate', T.lblPayDate); set('lblPayAmount', T.lblPayAmount); set('lblPayNote', T.lblPayNote); set('btnSavePay', T.btnSavePay);
+  set('helpTitle', T.helpTitle);
+  set('h1Title', T.h1Title); set('h1Text', T.h1Text); set('h2Title', T.h2Title);
+  set('h2a', T.h2a); set('h2b', T.h2b); set('h2c', T.h2c); set('h2d', T.h2d);
+  set('h3Title', T.h3Title); set('h3a', T.h3a); set('h3b', T.h3b); set('h3c', T.h3c); set('h3d', T.h3d);
+  set('h4Title', T.h4Title); set('h4a', T.h4a); set('h4b', T.h4b); set('h4c', T.h4c); set('h4d', T.h4d); set('h4e', T.h4e);
+  set('h5Title', T.h5Title); set('h5a', T.h5a); set('h5b', T.h5b); set('h5c', T.h5c); set('h5d', T.h5d);
+  set('h6Title', T.h6Title); set('h6a', T.h6a); set('h6b', T.h6b); set('h6c', T.h6c);
+  set('mExport', T.mExport); set('mImport', T.mImport); set('mClear', T.mClear); set('mChangePin', T.mChangePin);
+  set('itemsTitle', T.itemsTitle); set('btnAddItem', T.btnAddItem); set('btnQuickAddItem', T.btnQuickAddItem); set('itemFormTitle', T.itemFormTitle);
+  set('quickItemTitle', T.itemFormTitle); set('lblQuickItemName', T.lblQuickItemName); set('lblQuickItemUnit', T.lblQuickItemUnit); set('lblQuickItemPrice', T.lblQuickItemPrice); set('btnSaveQuickItem', T.btnSaveItem);
+  set('quM2', T.uM2); set('quMl', T.uMl); set('quUnit', T.uUnit); set('quTotal', T.uTotal);
+  set('lblItemName', T.lblItemName); set('lblItemUnit', T.lblItemUnit); set('lblItemPrice', T.lblItemPrice); set('btnSaveItem', T.btnSaveItem);
+  set('uM2', T.uM2); set('uMl', T.uMl); set('uUnit', T.uUnit); set('uTotal', T.uTotal); set('btnManageItems', T.btnManageItems);
+  set('btnPrintCalc', T.btnPrintCalc); set('btnPrintSite', T.btnPrintSite); set('btnPrintWorker', T.btnPrintWorker);
+
+  renderItems(); renderTransactions(); renderWorkers(); updateHomeStats();
+  if (currentWorkerId) renderWorkerDetail();
+  if (document.getElementById('itemsPage').classList.contains('active')) renderItemsManage();
+
+  ['resultBox', 'formBox', 'workerForm', 'workDayForm', 'paymentForm', 'itemForm', 'quickItemForm'].forEach(function(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+}
+
+const langOrder = ['ar', 'fr', 'en'];
+const langBtnEl = document.getElementById('langBtn');
+if (langBtnEl) {
+  langBtnEl.addEventListener('click', function() {
+    const idx = langOrder.indexOf(currentLang);
+    applyLang(langOrder[(idx + 1) % langOrder.length]);
+  });
+}
+
+renderItems();
+updateHomeStats();
+renderWorkers();
+</script>
+
+</body>
+</html>
